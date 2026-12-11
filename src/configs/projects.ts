@@ -3,6 +3,11 @@ export default {
   style: 'stagger',
   list: [
     {
+      title: '蓝河文档馆 | 面向开发者与 AI Agent 的 BlueOS 应用开发文档中心',
+      link: 'https://blueos.niceshare.site/',
+      desc: '蓝河文档馆汇集 vivo 蓝河操作系统的应用开发资料；蓝河面向智能手表等穿戴设备，内核基于 Rust。官方参考继续当字典查阅，学习路径负责学会：应用侧采用类 Web 开发范式，用 UI 组件搭页面、用样式描述效果、用 JavaScript 写业务逻辑，并支持类似 Vue2 的 MVVM，数据变化时自动更新界面。路径从安装 Studio、显示第一行字起步，覆盖页面配置、flex 与 750 基准布局、列表事件与待办实战，参考区可查 UI 组件、JS API、Native API 与性能优化。适合会 HTML、CSS、JavaScript 并熟悉 Vue 的前端开发者与 AI Agent，用完能开发智能手表应用、表盘和智慧服务卡片。',
+    },
+    {
       title: '生财有迹（Wealth Tracker）',
       stars: 5,
       link: 'https://github.com/nicejade/wealth-tracker/',
@@ -25,12 +30,6 @@ export default {
       stars: 5,
       link: 'https://www.lovejade.cn/',
       desc: '清风明月轩，一处沉淀数字匠心的艺术空间，荟萃精心雕琢的网络作品与独立项目。以东方哲学为根基，融合现代设计的美学韵味，追求简约而优雅的至臻体验。力求技术与艺术相映成辉，愿每件作品恰似江上之清风，山间之明月。',
-    },
-    {
-      title: '慧悟万象阁 | 结构化智慧知识库',
-      stars: 5,
-      link: 'https://meta.niceshare.site/',
-      desc: '慧悟万象阁，一个持续演化、结构严谨的知识体系，汇聚高杠杆认知工具——思维框架、心智模型、定律、谬误、悖论、原则与策略。植根于哲学，淬炼于实践，旨在帮助你提升判断力、澄清思路，并在时间的复利中做出更优决策。',
     },
     {
       title: 'Arya - 在线 Markdown 编辑器',
