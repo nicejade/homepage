@@ -141,7 +141,31 @@ html[data-theme='dark'] .page .sl-link-button.minimal {
 .section-kicker {
   width: 100%;
   text-align: start;
-  margin-top: 0.5rem;
+  margin-top: 1.5rem;
+}
+
+.sl-markdown-content .gainmore-booth {
+  margin-top: 0.25rem !important;
+  margin-bottom: 0.5rem;
+}
+
+.sl-markdown-content .gainmore-booth + .section-kicker {
+  margin-top: 1.75rem !important;
+}
+
+.sl-markdown-content .gainmore-booth h2 {
+  font-family: 'Songti SC', 'STSong', 'Noto Serif SC', 'Noto Serif CJK SC', serif;
+  margin-top: 0.85rem;
+  color: #f59e0b;
+}
+
+html[data-theme='dark'] .sl-markdown-content .gainmore-booth h2 {
+  color: #f59e0b;
+}
+
+.main-pane .gainmore-booth li {
+  margin-left: 0;
+  list-style: none;
 }
 
 .section-kicker strong {

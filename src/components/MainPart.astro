@@ -119,7 +119,7 @@ import configs from '../configs';
 	document.addEventListener('DOMContentLoaded', () => {
 		const anchors = new AnchorJS();
 		anchors.options.visible = 'always';
-		anchors.add('h2');
+		anchors.add('h2:not(.gainmore-booth__headline)');
 
 		const hash = decodeURIComponent(window.location.hash);
 		if (hash) {
