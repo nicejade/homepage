@@ -1,0 +1,127 @@
+---
+title: Orca
+description: 开源桌面 IDE，用你已有的 Claude Code、Codex 等订阅，在独立 git worktree 里并行跑编程助手。
+repo: https://github.com/stablyai/orca
+homepage: https://orca.dev
+repoDescription: "Orca lets you run a fleet of bots with your own subscription (e.g. Claude Code, Grok, Agy, Codex). Available on desktop, mobile and remote runtime."
+avatarUrl: https://avatars.githubusercontent.com/u/127256420?v=4
+tags:
+  - Agent
+  - AI 编程
+  - 自动化
+language: TypeScript
+stars: 193877
+forks: 12533
+openIssues: 14416
+contributors: 1181
+license: MIT
+featured: false
+publishedAt: "2026-12-18"
+updatedAt: "2026-12-18"
+curationReason: 适合要并行试几种改法、从 Slack 或 Linear 派 bot，并在笔记本合盖后用手机接手的人。
+---
+
+## 项目介绍
+
+Orca 是 Stably 维护的开源桌面 IDE，用来把已经在用的编程 Agent 放在一起跑。每个任务对应一个真实的 git worktree、自己的终端和浏览器，Claude Code、Codex、Cursor CLI、OpenCode 等可以并排工作。它不附带模型：订阅、密钥和远程机器都用你自己的；需要别人插手时，可以从 Slack、Linear、GitHub 或手机把同一个 bot 叫回来。
+
+## 核心特性
+
+- **一任务一 worktree**：从仓库的 base ref 拉出独立分支和工作区，多个 Agent 同时改同一件事时不必 stash，也不必抢同一个检出目录
+- **接入已有的 Agent**：终端里能跑的 CLI Agent 就能进 Orca，包括 Claude Code、Codex、Grok、Cursor CLI、OpenCode 等；同一段对话可以在 Chat UI 和原始终端之间切换
+- **编排与 Bot**：协调者把大任务拆给各自 worktree 里的 worker，再把结果收回来。Bot 可从聊天、Slack、Linear、GitHub、定时任务或 webhook 接活；身份和记忆是可编辑的 `SOUL.md` 与 `MEMORY.md`
+- **人在回路的审查**：在 diff 的改动行上批注并发回 Agent，从 diff 起草 commit 和 pull request，再把失败的检查或评审意见送回去修
+- **离开这台电脑继续跑**：工作区可以放在 SSH 主机、自建 Remote Orca Server，或按 worktree 分配的云虚拟机上。手机端在 Agent 需要你时发通知，并能直接回复
+
+## 对用户价值
+
+单开一个 Claude Code 或 Codex 会话时，试第二种改法通常要另起分支、另开终端，审查又散落在编辑器外面。Orca 把「加仓库、开 worktree、选 Agent、看 diff、提交」收成一条桌面路径：同一条提示可以交给三个 Agent，各自留在自己的分支上，你再挑一份 diff 留下。
+
+Bot 解决的是人不在座位上的那段时间。它在你指定的那台电脑上，用那台电脑已登录的 Agent 订阅干活；需要决定时停在 Orca 里等你。笔记本休眠期间，远程工作区可以继续跑。用量记在你已有的 Claude、Codex 或其他 Agent 套餐上，Orca 本身不另卖模型。
+
+## 与替代方案
+
+- 相比 Conductor，两者都是「一个任务一个 git worktree」。Conductor 的工作区就是普通 git worktree，Orca 可以原地打开，不复制文件。Orca 在这套模型上加了开源桌面端、Bot、手机伴侣和多 Agent 编排。迁移步骤见 [官方迁移文档](https://orca.dev/docs/migrate-from-conductor)，其中也写了 Conductor Cloud 的关停安排。
+- 相比本站已收录的 [Gas Town](https://github.com/gastownhall/gastown)，后者是命令行里的多 Agent 工作区编排器，用 Town、任务账本和 Git Hook 管舰队。Orca 把同一类并行工作放进桌面 IDE：分屏、diff 批注、内置浏览器、Slack/Linear bot 和手机回复都在界面里完成。
+- 相比单独使用 [Claude Code](https://github.com/anthropics/claude-code) 或 Codex CLI，只想在一个终端里改一个任务时，原生命令更直接。Orca 要额外安装桌面应用，换来的是多个隔离工作区、审查界面，以及从聊天工具和手机把任务派回来的路径。Cursor 编辑器里的 Agent 仍适合留在 Cursor 里写；它的 CLI 也可以作为 Orca 里的一个 Agent 启动。
+
+## 适应人群
+
+- 已经在为 Claude Code、Codex 或 Cursor CLI 付费，希望在一个桌面里并行开几路改法的职业开发者。
+- 会亲自读 diff、希望在改动行上批注并让 Agent 按批注改回去的人。
+- 想把修 bug、值日或 CI 分诊交给一个有名字、有 Markdown 记忆的 bot，并在离开电脑后用手机接手的人。
+
+## 如何使用
+
+### 前置条件
+
+- **系统**：macOS 13.4 或更高版本、Windows（x64 或 ARM64），或 Linux。官方桌面端覆盖这三端。
+- **仓库**：本机已有一份 git 检出。首次启动会请求主目录访问权限，以便添加仓库，并询问是否导入已有的 `~/.claude`、`~/.codex` 和 Ghostty 终端设置。
+- **Agent**：至少安装并登录一个受支持的 CLI Agent。Orca 转发的是你自己的订阅凭证，用量算在该 Agent 的套餐上。
+- **Bot（可选）**：聊天、定时任务和 Google 相关能力可以不登录 Orca。要从 Slack、GitHub 或 Linear 找到这个 bot，需要登录 Orca。Bot 固定跑在你选定的那台电脑上。
+
+### 安装方式
+
+桌面端从 [orca.dev/download](https://orca.dev/download) 下载，或用 Release 的固定链接：
+
+- [macOS Apple Silicon](https://github.com/stablyai/orca/releases/latest/download/orca-macos-arm64.dmg)
+- [macOS Intel](https://github.com/stablyai/orca/releases/latest/download/orca-macos-x64.dmg)
+- [Windows x64 安装包](https://github.com/stablyai/orca/releases/latest/download/orca-windows-setup.exe)
+- [Linux AppImage（x64）](https://github.com/stablyai/orca/releases/latest/download/orca-linux.AppImage)
+
+Windows ARM64、Linux arm64 AppImage，以及带版本号的 `.deb` / `.rpm`，从 [最新 Release](https://github.com/stablyai/orca/releases/latest) 选取。包名形如 `orca-linux-arm64.AppImage`、`orca-ide_<version>_amd64.deb`、`orca-ide-<version>.x86_64.rpm`。
+
+macOS 也可以用 Homebrew。必须写全名；单独的 `orca` cask 是 Plotly，和这个项目无关。
+
+```bash
+brew install --cask stablyai/orca/orca
+```
+
+已安装后升级：
+
+```bash
+brew upgrade --cask stablyai/orca/orca
+```
+
+Arch Linux 可用 AUR 二进制包（从源码构建则用 `stably-orca-git`）：
+
+```bash
+yay -S stably-orca-bin
+```
+
+Linux AppImage 从 GitHub 下载后没有执行位，第一次运行前需要：
+
+```bash
+chmod +x orca-linux.AppImage
+./orca-linux.AppImage
+```
+
+手机端与桌面配对，不单独替代桌面安装：[App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)、[Google Play](https://play.google.com/store/apps/details?id=dev.orca.app)。侧载 APK 的版本号以 [Android 安装文档](https://orca.dev/docs/android-apk) 为准。
+
+### 首次运行
+
+官方的第一课是 [一次跑三个 Agent](https://orca.dev/docs/first-session)。最短路径：
+
+1. 侧栏点 **Add Repo**，选一个本地仓库。Orca 读取默认分支，把它当作之后新建 worktree 的 base ref。
+2. 点仓库名旁边的 **+**，给任务起名。留空时 Orca 会自己取一个名字。启动器里选默认 Agent，或先开一个空终端。
+3. 选 Claude Code、Codex、Cursor CLI 或其他已安装的 Agent。Orca 在该 worktree 的目录里启动它。设置里可以改默认 Agent；支持的 Agent 也可以改用 Chat UI。
+4. 再重复两次，把同一条提示分别交给另外两个工作区。侧栏状态会标出谁在跑、谁做完、谁在等你。macOS 上默认用 `Cmd-K`、Windows 和 Linux 上用 `Ctrl-K` 在工作区之间跳转。
+5. 打开各自的 diff。用 Annotate AI Diff 把意见留在改动行上，发回最接近的那个 Agent，再从 Orca 提交并推送。另外两个 worktree 可以一键删除，分支一并删掉。
+
+要做 Bot：侧栏 **Bots** 里选新建，从空白开始或从模板开始，写明它是谁、做什么，并确认它跑在哪台电脑、哪个 Agent 上。如果侧栏没有 Bots，到 **Settings → Bots → Enable bots** 打开。
+
+### 验证是否成功
+
+- 侧栏出现刚添加的仓库，新建的 worktree 有自己的分支，文件不在原来的检出目录里被直接改掉。
+- 选定的 Agent 在该 worktree 里启动，并能对一条简单提示作出回应。
+- 让它改一个文件后，这个工作区的 diff 视图能看到改动；外部执行过 rebase 或 reset 时，用 diff 工具栏的刷新重新读取。
+- 需要命令行时，到 **Settings → General → Orca CLI** 注册命令。macOS 会在 `~/.local/bin` 放一个 shim，该目录需要在 `PATH` 里。注册后终端执行 `orca` 不应再报 command not found。
+
+### 常见坑 / 注意事项
+
+- Homebrew 请安装 `stablyai/orca/orca`。`brew install --cask orca` 会装到无关的 Plotly cask。RC cask `orca@rc` 与稳定版冲突，安装前先卸掉稳定版。
+- macOS 需要 13.4 或更高版本。更老的系统只能留在各自最后兼容的版本上；13.0–13.3 需要先升级系统。应用已签名并公证，首次打开时系统仍可能要求确认。
+- Linux 上 AppImage 会在应用内自行更新。`.deb` 和 `.rpm` 只提示有新版本并给出安装命令，不会自己替换。选包装格式时按你希望的更新方式来。
+- 创建 worktree 失败时，先在仓库终端执行 `git fetch origin`，确认起始 ref 已经拉到本地。目标分支若已经有一个 worktree，需要删掉它或换分支名。
+- Bot 的额度算在它所在那台电脑已登录的 Agent 上，换电脑不会把订阅一起搬走。Slack、GitHub、Linear 入口需要登录 Orca。
+- 远程能力用的是你自己的 SSH 主机、自建 Orca Server 或云账号，Orca 不提供托管 VPS。匿名用量数据的范围和退出方式见 [隐私与遥测文档](https://orca.dev/docs/telemetry)。
