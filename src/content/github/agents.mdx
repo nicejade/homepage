@@ -1,0 +1,131 @@
+---
+title: Agents
+description: 一份 Markdown 源码适配七种编码助手：94 个插件、199 个 Agent、186 项技能。
+repo: https://github.com/wshobson/agents
+homepage: https://sethhobson.com
+repoDescription: "Plugins, agents, skills, and commands for Claude Code, Codex CLI, Cursor, OpenCode, Antigravity CLI, GitHub Copilot, and Pi, written once in Markdown and adapted to each tool by generators with validation and evals."
+avatarUrl: https://avatars.githubusercontent.com/u/553618?v=4
+tags:
+  - Agent
+  - AI 编程
+  - 工作流
+language: Python
+stars: 43932
+forks: 4642
+openIssues: 20
+contributors: 103
+license: MIT
+featured: false
+publishedAt: "2026-12-19"
+updatedAt: "2026-12-19"
+curationReason: 想给 Claude Code、Cursor、Codex 装 python-development、代码审查或安全扫描插件，并跨工具共用同一套目录。
+---
+
+## 项目介绍
+
+[wshobson/agents](https://github.com/wshobson/agents) 是 Seth Hobson 维护的 **跨宿主编码助手插件目录**（市场名 `claude-code-workflows`）。贡献者按 Claude Code 插件格式，用 Markdown 写一次 Agent、Skill 与 Command；`tools/adapters/` 再生成 Codex CLI、Cursor、OpenCode、Antigravity CLI、GitHub Copilot、Pi 各自能读的产物，并由 CI 做结构校验与部分 CLI 回放。目录含 94 个插件（92 个本地 + 2 个外部条目），本地源码约 199 个 Agent、186 项技能、103 条命令，覆盖 Python / JavaScript 开发、审查、测试、基础设施与安全等场景。
+
+## 核心特性
+
+- **写一次、多宿主适配**：源格式是 Claude Code Markdown；适配器映射模型别名（如 `opus` / `sonnet` / `inherit`）、翻译工具权限，并按宿主能力降级（例如 Codex 把斜杠命令转成技能，技能正文超过 8 KB 会拆到引用文件）
+- **按插件安装**：一个插件打包相关 Agent、技能与命令。入门可先装 `python-development`、`javascript-typescript`、`developer-essentials`、`security-scanning`；完整列表见 [插件目录](https://github.com/wshobson/agents/blob/main/docs/plugins.md)
+- **七种宿主安装路径**：Claude Code / Codex / Cursor 走 marketplace；OpenCode、Antigravity、Copilot、Pi 需 clone 后 `make install-*`；只要单项技能可用 `gh skill` 或 `npx skills`
+- **能力矩阵公开**： [docs/harnesses.md](https://github.com/wshobson/agents/blob/main/docs/harnesses.md) 列出各宿主对技能、子代理、斜杠命令、hooks、MCP 与工具白名单的支持差异
+- **质量检查与评测边界**：贡献者可跑 `make generate-all`、`make validate STRICT=1`；`plugin-eval` 提供不调用模型的静态技能检查。LLM judge 与 Monte Carlo 层仍属实验，官方写明分数不能证明任务在项目里成功
+
+## 对用户价值
+
+给 Claude Code、Cursor、Codex 分别维护一套提示词和子代理，成本高且容易漂移。这个仓库把「Python 脚手架、TDD 循环、安全扫描、全栈编排」收成可安装插件：先按领域装 2–3 个插件，宿主再按任务自动发现已装技能。多工具用户还能从同一份源码分发到七种编码助手，而不必为每个工具重写 Agent 文件。它解决的是目录、分发与跨宿主格式问题；具体产出质量仍取决于宿主、模型和你装了哪些插件。
+
+## 与替代方案
+
+- 相比 [claude-plugins-official](https://github.com/anthropics/claude-plugins-official)：那是 Anthropic 维护的 **Claude Code 官方市场**（含合作伙伴 MCP / LSP）；本仓库是社区维护的大型插件合集，并额外生成另外六种宿主的产物。
+- 相比 [Agent Skills](https://github.com/addyosmani/agent-skills)、[Matt Pocock skills](https://github.com/mattpocock/skills)、[Superpowers](https://github.com/obra/superpowers)：那些是意见鲜明的 **方法论技能包**（规格、TDD、审查门禁）；本仓库按语言与工程领域铺开大量插件，覆盖面更广，单条工作流的纪律约束更松。
+- 相比 [agency-agents](https://github.com/msitarzewski/agency-agents)：后者主打按部门划分的 **角色人格**；本仓库交付的是可安装插件（Agent + Skill + Command），并带跨宿主生成器。
+- 相比 [Awesome Agent Skills](https://github.com/VoltAgent/awesome-agent-skills)：那是跨仓库的 **发现清单**，克隆后得不到可运行包；本仓库本身就是可安装的插件源。
+- 边界：免费目录保持 MIT 并持续更新。README 顶部的 **agents Verified** 是维护者创立的 Major7 Apps 所售付费层，与免费目录分开。外部插件（如 Pensyve）有各自许可证与安装要求。
+
+## 适应人群
+
+- 使用 Claude Code、Cursor 或 Codex，想按领域安装现成插件（Python、前后端、测试、安全），而不是从零写子代理的工程师。
+- 同时用多种编码助手，希望同一套 Agent / Skill / Command 能适配到 OpenCode、Copilot、Pi 等宿主的效率型用户。
+- 准备给该目录贡献插件、需要对照 Markdown 源格式、适配器约束与 `plugin-eval` 检查的作者。
+
+## 如何使用
+
+### 前置条件
+
+- 已安装目标宿主：Claude Code、Codex CLI、Cursor 2.5+、OpenCode、Antigravity CLI、GitHub Copilot 或 Pi。
+- Marketplace 安装走宿主自带的插件命令；clone 安装需要 Git、[uv](https://docs.astral.sh/uv/getting-started/installation/) 与 Python 3.12+。
+- 单项技能安装：`gh skill` 需要 GitHub CLI 2.90+；`npx skills` 需要 Node.js / npm。
+- 了解安装单位是 **插件**（Agent + 技能 + 命令一起装）。只装技能时不会带上该插件的 Agent、命令或 hooks。
+
+### 安装方式
+
+**方式一：Claude Code marketplace（源格式最完整）**
+
+在 Claude Code 会话中：
+
+```text
+/plugin marketplace add wshobson/agents
+/plugin install python-development@claude-code-workflows
+```
+
+官方建议按领域安装 2–3 个插件，而不是逐条挑技能。`/plugin marketplace add` 只注册目录，不会把内容载入上下文。
+
+**方式二：Codex CLI 原生 marketplace**
+
+```bash
+codex plugin marketplace add wshobson/agents
+codex plugin add python-development@claude-code-workflows
+```
+
+原生清单只暴露带 `skills/*/SKILL.md` 的本地插件；仅含 Agent 或命令的插件要走生成产物路径。细节见 [Codex 安装说明](https://github.com/wshobson/agents/blob/main/docs/harnesses.md#native-install)。
+
+**方式三：Cursor**
+
+Cursor 使用仓库内已提交的 [`.cursor-plugin/marketplace.json`](https://github.com/wshobson/agents/blob/main/.cursor-plugin/marketplace.json)。按 [Cursor 安装说明](https://github.com/wshobson/agents/blob/main/docs/harnesses.md#native-install) 添加 marketplace 后执行 `/plugin install <插件名>`。条目指向源码 `plugins/`，Cursor 直接读取 `SKILL.md` 与 Markdown Agent。
+
+**方式四：只装单项技能**
+
+```bash
+gh skill install wshobson/agents python-testing-patterns
+npx skills add wshobson/agents --skill python-testing-patterns
+```
+
+**方式五：clone 后安装到 OpenCode / Antigravity / Copilot / Pi**
+
+```bash
+gh repo clone wshobson/agents ~/agents
+cd ~/agents
+make install-opencode      # 或 install-antigravity / install-copilot / install-pi
+```
+
+各目标会先生成产物，再把本地插件链到该工具的用户配置目录。卸载用对应的 `make uninstall-*`。
+
+### 首次运行
+
+安装 `python-development` 后，在 Claude Code 里可直接跑脚手架命令：
+
+```text
+/python-development:python-scaffold Create a FastAPI service with tests
+```
+
+也可以用自然语言点名专家，例如「Use backend-architect to design the authentication API」。其他宿主的调用形态不同：Codex / Copilot 常把命令转成技能，Pi 则变成 prompt template。命令目录与示例见 [usage 指南](https://github.com/wshobson/agents/blob/main/docs/usage.md)。
+
+### 验证是否成功
+
+- Claude Code：`/plugin` 能列出已装插件及其斜杠命令；执行 `/python-development:python-scaffold` 后，会话应按该工作流开始搭项目。
+- 技能已被宿主发现：发起与技能描述匹配的任务时，代理应引用对应 `SKILL.md`，而不是泛泛作答。
+- OpenCode / Copilot / Antigravity / Pi：确认用户配置目录出现本仓库的符号链接；Pi 的 Agent 还需已安装参考 `subagent` 扩展或兼容扩展。
+
+### 常见坑 / 注意事项
+
+- **不要一次装完全部 94 个插件**：上下文与命令面会迅速膨胀。先装覆盖当前栈的 2–3 个。
+- **读 README / `docs/` 不会完成安装**：目录文档只供浏览。
+- **Codex 技能 8 KB 上限**：原生路径加载超长技能会被截断；生成副本会把超长正文拆到 `references/`。
+- **Cursor / Codex 的工具白名单更粗**：源文件里的 `tools:` 在 Cursor 会被丢掉，Codex 只保留较粗的 `sandbox_mode` 启发式。
+- **Pi 不要双路径安装**：全局 `make install-pi` 后再在 clone 目录里跑 `pi`，同一技能会出现两次并告警。
+- **`gh skill` 选择器用裸技能名**：`python-testing-patterns` 或完整 `plugins/...` 路径有效；`python-development/python-testing-patterns` 无效。本仓库不发 GitHub Release，因此 `gh skill` 跟踪 `main`。
+- **Verified 与实验评测**：Verified 是付费产品；`plugin-eval` 的 LLM / Monte Carlo 分数不能当作任务成功证明。
+- **Pensyve Cloud 已于 2026-10-01 关闭**：若安装该外部插件，需按 [自托管指南](https://github.com/major7apps/pensyve/blob/main/docs/self-host.md) 配置本地或自建运行时。
