@@ -10,31 +10,32 @@ tags:
   - 桌面应用
   - 跨平台
 language: "Rust"
-stars: 16082
-forks: 1035
-openIssues: 491
+stars: 16453
+forks: 1068
+openIssues: 554
+contributors: 1
 license: "Apache-2.0"
 featured: false
 publishedAt: "2026-12-26"
-updatedAt: "2026-12-26"
+updatedAt: "2026-12-27"
 curationReason: "想保留 VS Code 键位与扩展、又嫌 Electron 启动慢占内存，或在 Zed、Cursor 之外找可迁移的原生编辑器。"
 ---
 
 ## 项目介绍
 
-[RSCode](https://github.com/rokartur/rscode) 是 Artur Rok 维护的开源项目，把 **VS Code 1.151.0** 的工作台、编辑器与服务用 Rust 和 [GPUI](https://www.gpui.rs) 重写成原生桌面应用。扩展仍跑在 VS Code 自己的扩展宿主里（默认运行时为 Bun），因此可以继续使用原来的设置、快捷键和扩展 API。官方定位是：外观、键鼠、配置与扩展兼容尽量 1:1，同时去掉 Electron 带来的启动与内存开销。它与 Microsoft 无隶属关系；AI 功能、Microsoft 服务、遥测以及远程 / 隧道能力被有意拿掉。
+[RSCode](https://github.com/rokartur/rscode) 是 Artur Rok 维护的开源项目，把 **VS Code 1.151.0** 的工作台、编辑器与服务用 Rust 和 [GPUI](https://www.gpui.rs) 重写成原生桌面应用。扩展仍跑在 VS Code 自己的扩展宿主里（默认运行时为 Bun），因此可以继续使用原来的设置、快捷键和扩展 API。官方定位是：外观、键鼠、配置与扩展兼容尽量 1:1，同时去掉 Electron 带来的启动与内存开销。它与 Microsoft 无隶属关系；AI 功能、Microsoft 服务、遥测以及远程 / 隧道能力被有意拿掉。GitHub 登录与设置云同步已列入后续计划，当前版本尚未提供。
 
 ## 核心特性
 
 - **原生工作台**：窗口、编辑器、终端、搜索、Git、调试与设置界面用 Rust / GPUI 实现，不再走 Electron + DOM
-- **扩展宿主保持兼容**：未改写的 VS Code 扩展在独立宿主进程中运行；默认扩展源是 [Open VSX](https://open-vsx.org)，也可通过 `extensions.stores` 增加其他源
-- **从现有编辑器迁入**：首次启动可从 VS Code、Cursor 或 VSCodium 导入设置、快捷键、代码片段与扩展
+- **扩展宿主保持兼容**：未改写的 VS Code 扩展在独立宿主进程中运行；默认扩展源是 [Open VSX](https://open-vsx.org)，也可通过 `extensions.stores` 增加其他源。扩展视图可用 `@store:zed-community` 浏览 Zed 社区主题
+- **从现有编辑器迁入**：首次启动可从 VS Code（含 Insiders）、Cursor 或 VSCodium 导入设置、快捷键、代码片段与扩展
 - **跨平台安装包**：提供 macOS、Linux、Windows 的安装包与便携包，并可用 Homebrew、Scoop、Nix 或官方交互式安装脚本安装
-- **公开兼容账本**：用 [compatibility ledger](https://github.com/rokartur/rscode/blob/main/port/ledger.md) 按部件对照上游；当前覆盖范围内多数部件已按上游测试或具名检查做到 1:1，仍有 webview、TypeScript 语言特性等缺口
+- **公开兼容账本**：用 [compatibility ledger](https://github.com/rokartur/rscode/blob/main/port/ledger.md) 按部件对照上游。当前覆盖范围内 442 个部件里有 419 个按上游测试或具名检查做到 1:1；仍有 webview、TypeScript 语言特性等 23 个部件带着公开缺口
 
 ## 对用户价值
 
-日常写代码的人往往已经把肌肉记忆、主题、快捷键和扩展绑在 VS Code 上，但 Electron 版启动慢、内存高。换成 Zed 这类原生编辑器通常意味着重学界面和扩展生态。RSCode 走另一条路：尽量保住 VS Code 的操作方式，把壳换成原生实现。官方在 Apple M1 Max 上对 1.151.0.5 的测量里，打开 VS Code 源码仓库的就绪时间约 2.46 秒、峰值内存约 240 MiB，对照同机 VS Code 约 14.40 秒 / 1210 MiB、Zed 约 4.57 秒 / 200 MiB。这些数字来自特定机器与负载，适合当作方向参考。对已经离不开 VS Code 扩展、又想要更轻桌面编辑器的人，它降低了迁移成本。
+日常写代码的人往往已经把肌肉记忆、主题、快捷键和扩展绑在 VS Code 上，但 Electron 版启动慢、内存高。换成 Zed 这类原生编辑器通常意味着重学界面和扩展生态。RSCode 走另一条路：尽量保住 VS Code 的操作方式，把壳换成原生实现。官方在 Apple M1 Max 上对 **1.151.0.6** 的测量里，打开 VS Code 源码仓库的就绪时间约 2.19 秒、峰值内存约 238 MiB，对照同机 VS Code 1.151.1 约 10.11 秒 / 1252 MiB、Zed 1.33.0 约 3.78 秒 / 188 MiB。这些数字来自特定机器与负载，且当次测试机负载波动较大，适合当作方向参考。对已经离不开 VS Code 扩展、又想要更轻桌面编辑器的人，它降低了迁移成本。
 
 ## 与替代方案
 
@@ -53,9 +54,9 @@ curationReason: "想保留 VS Code 键位与扩展、又嫌 Electron 启动慢�
 
 ### 前置条件
 
-- **macOS 13+**、Windows 或 Linux；CPU 为 x64 或 ARM64。当前稳定版 **1.151.0.5** 的 Windows 包只有 x64，Windows ARM64 需使用更早的 1.151.0.3
+- **macOS 13+**、Windows 或 Linux；CPU 为 x64 或 ARM64。当前稳定版 **1.151.0.6** 的 Windows 包只有 x64，Windows ARM64 需使用更早的 1.151.0.3
 - 终端安装脚本需要 **curl** 与 **Python 3.10+**
-- Linux 上手动跑 AppImage / `.tar.gz` 前，需先安装 WebKitGTK 4.1、GTK 3 与 OpenSSL 3；官方说明 Linux webview 目前依赖 **X11**
+- Linux 上手动跑 AppImage / `.tar.gz` 前，需先安装 WebKitGTK 4.1、GTK 3 与 OpenSSL 3。官方说明 Linux webview 目前依赖 **X11**；GNOME Wayland 上会优先走 Xwayland，以便剪切、复制、粘贴可用
 - 只从 [GitHub Releases](https://github.com/rokartur/rscode/releases) 或 [rscode.app](https://rscode.app) 下载。`rscode.dev` 与 `rscode.org` 与本项目无关
 
 ### 安装方式
@@ -66,13 +67,15 @@ curationReason: "想保留 VS Code 键位与扩展、又嫌 Electron 启动慢�
 curl -fsSL https://rscode.app/install | python3 -I -
 ```
 
+Linux 上，脚本会在 Debian 13+ / Ubuntu 24.04+ 走 APT，在 Fedora 走 DNF，在 NixOS 走 Nix；其他发行版可选 AppImage。
+
 **Windows PowerShell**
 
 ```powershell
 curl.exe -fsSL https://rscode.app/install | py -3 -I -
 ```
 
-脚本会识别系统与架构，并按 GitHub Releases 上的 SHA-256 校验直接下载的包。也可改用包管理器：
+Windows 脚本会先查 WinGet 是否已有对应包，再尝试 Scoop；两者都没有时，把 User Setup 存到 Downloads 供你手动运行。脚本会按 GitHub Releases 上的 SHA-256 校验直接下载的包。也可改用包管理器：
 
 ```sh
 # macOS
@@ -89,7 +92,7 @@ nix run github:rokartur/rscode
 Linux 还可安装官方 DEB / RPM / Arch `.pacman` / AppImage / Flatpak / Snap。Debian 13+ 与 Ubuntu 24.04+ 示例：
 
 ```sh
-sudo apt install ./RSCode-1.151.0.5-linux-x64.deb
+sudo apt install ./RSCode-1.151.0.6-linux-x64.deb
 ```
 
 从源码构建需要另检出 VS Code 1.151.0、Rust stable、`cargo-gc` 0.2.0、Bun 1.4.5、Node.js 24 与 Zig 0.17，步骤见仓库 README 的 Build 一节。普通使用请直接装发行包。
@@ -106,14 +109,15 @@ sudo apt install ./RSCode-1.151.0.5-linux-x64.deb
 - 若做了导入，原来的主题、快捷键和主要扩展出现在当前配置中
 - 扩展视图能搜索 Open VSX；安装一个常用扩展后可以激活
 - macOS 可用 `spctl --assess --type execute --verbose=2 /Applications/RSCode.app` 检查签名与公证
+- Windows 可在安装包或解压后的 `rscode.exe` 上打开 **属性 → 数字签名**，确认带时间戳的 Authenticode 签名
 
 ### 常见坑 / 注意事项
 
 - **下载源**：只认 GitHub Releases 与 rscode.app，不要从名称相近的第三方域名安装。
 - **扩展市场**：默认是 Open VSX，不是 Microsoft Marketplace。只在官方市场发布的扩展可能搜不到；导入时 Open VSX 没有的扩展，才会在发布者已受信任的前提下从原编辑器目录复制。
-- **刻意缺失的能力**：没有 VS Code 的 AI、登录同步、Microsoft 服务、遥测和远程 / SSH / 容器开发。依赖这些功能的工作流不要直接切过来。
+- **刻意缺失的能力**：没有 VS Code 的 AI、登录同步、Microsoft 服务、遥测和远程 / SSH / 容器开发。依赖这些功能的工作流不要直接切过来。GitHub 登录与设置同步仍在计划中。
 - **兼容仍在推进**：webview、TypeScript 语言特性、部分终端与标题栏等仍有公开缺口，见 README 的 Coverage 与 [ledger](https://github.com/rokartur/rscode/blob/main/port/ledger.md)。
-- **Linux 限制**：webview 目前要求 X11；预览通道没有内置更新器。AppImage 需自备 WebKitGTK 等依赖。
-- **Windows 架构**：1.151.0.5 不提供 Windows ARM64 包。新版本安装程序已签名，但 SmartScreen 仍可能提示。
+- **Linux 限制**：webview 目前要求 X11；预览通道没有内置更新器。AppImage 需自备 WebKitGTK 等依赖。Flatpak / Snap 目前从本地文件安装，没有商店上架和自动更新。
+- **Windows 架构**：1.151.0.6 不提供 Windows ARM64 包。新版本安装程序已签名，但 SmartScreen 仍可能提示。
 - **用户数据目录**：默认在 `~/.rscode`，与 VS Code 的数据目录分开；工作区配置会同时读取 `.vscode/` 与 `.rscode/`，后者同名键优先。
 - **商标**：Visual Studio Code 是 Microsoft 商标。RSCode 是独立移植，不是官方发行版。
