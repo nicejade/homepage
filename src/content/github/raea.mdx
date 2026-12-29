@@ -1,0 +1,156 @@
+---
+title: raea
+description: 给编码代理用的本地渲染引擎：用 React/TS 做视频、动效、3D 和游戏，本机 GPU 出片。
+repo: https://github.com/shinyobjectz/raea
+homepage: https://raea.io
+repoDescription: "Render Anything Engine: tell your AI what to make. Videos, motion graphics, 3D and games as React and TypeScript, rendered on your own GPU. Rust + Bevy, macOS, Linux and Windows."
+avatarUrl: https://avatars.githubusercontent.com/u/198368214?v=4
+tags:
+  - Agent
+  - CLI
+  - 开发工具
+language: TypeScript
+stars: 7270
+forks: 572
+openIssues: 16
+contributors: 1
+license: FSL-1.1-ALv2
+featured: false
+publishedAt: "2026-12-29"
+updatedAt: "2026-12-29"
+curationReason: 适合让 Claude Code 写 TSX 出片、自己在时间轴改，并希望渲染留在本机 GPU、不走云队列的创作者与开发者。
+---
+
+## 项目介绍
+
+raea（Render Anything Engine for Anyone）是 Shane Murphy 做的本地渲染引擎：用 React 和 TypeScript 写视频、动效、3D 场景和游戏，由自研 GPU 引擎（Rust + Bevy）在你自己的电脑上画出来。编码代理本来就会写这类代码；raea 让同一份 `.tsx` 既能渲成 MP4、也能现场当游戏玩，还能抽出单帧给代理自己看。引擎和桌面应用免费，渲染不需要账号。产品站在 [raea.io](https://raea.io)，文档见 [raea.io/docs](https://raea.io/docs)。
+
+## 核心特性
+
+- **一份 composition，多种出口**：composition 是按帧计算的 React 组件。`raea render` 出 MP4 或 PNG，`raea play` 现场玩，`raea export-game` 打成独立程序。Apple Silicon 上，README 里那 90 帧 Hello 大约一秒渲完
+- **本机 GPU 引擎，而不是截浏览器**：布局、文字、Tailwind、SVG 和动画在 GPU 上合成，机器支持时走硬件编码。3D 用 TypeScript 写，由 Bevy 0.20 绘制相机、灯光、材质、glTF 和 Gaussian splat；已有的 React Three Fiber 或 three.js 脚本也可以嵌进去
+- **给代理看的检查闭环**：画面保持可查询。代理可以先渲关键帧，再对成片跑 `raea check`，查裁切文字、对比度、安全区、冻帧、闪烁、对不上口的字幕和响度。`raea cut` 按台词切素材
+- **桌面应用里改、审、回传**：聊天在中间，时间轴可手改（裁切、分割、变速、定格、关键帧）。代理贴出的 3D 场景可以走进去、钉评论、挪零件，改动写回场景代码。Review 页的批注会回到代理
+- **技能和工艺指南跟着安装走**：安装脚本把 `raea` 技能放进 `~/.claude/skills`；其他代理用 `raea skills install --agent`。`raea skill`、`raea guide`、`raea context` 打印当前安装版本对应的写法和项目该先读的材料
+
+## 对用户价值
+
+编码代理已经能写 React，但出片常常卡在「改一版、等一轮云渲染或浏览器截帧」。raea 把写片、抽帧、检查和导出收成本机命令：代理改完就能渲，人在应用里看片、批注、再丢回去。视频、游戏和 3D 共用同一套 TSX，不必为动效、试玩和成片各维护一套工程。引擎默认不上传工程、不按次收费；模型用你自己的 Claude、ChatGPT、Kimi 或本地模型。需要跨设备同步、检索和发布时，再考虑 Pro / Team，本机出片本身不绑这些套餐。
+
+## 与替代方案
+
+- 相比 [Remotion](https://www.remotion.dev/)，两者都用 React 写 composition。Remotion 走浏览器逐帧再编码，云渲染和商业席位条款更成熟。raea 用自己的 GPU 引擎画帧，同一文件还能 `play` 成游戏，并内置 `check` 给代理自检。官方站点用同一组 React 场景对比过 Remotion 与 HyperFrames 的渲染耗时；那是他们自己的基准，换机器和场景后数字会变。Remotion 的许可证也不是 OSI 开源，团队规模上去后要单独看条款。
+- 相比本站已收录的 [HyperFrames](https://github.com/heygen-com/hyperframes)，后者用 HTML/CSS 和可寻址动画写片，Apache 2.0，适合代理直接交 HTML、不想先搭 React 工程的人。raea 赌的是 React/TSX、本机 GPU、3D 与游戏同一运行时，以及桌面时间轴和 Review。HyperFrames 更轻、许可更宽；raea 覆盖面更宽，但应用仍标实验状态，许可是 FSL。
+- 相比 CapCut、Premiere、After Effects，成片上限和手工调色仍在这些工具里。raea 的时间轴按 CapCut 的方式裁切、分割和打关键帧，工程却是代码，方便代理改、也方便进 git。`raea export` 可以把 composition 收成 CapCut 草稿。只要人手剪一条成片、不需要代理闭环时，传统剪辑软件更直接。
+- 边界：FSL-1.1-ALv2 允许使用、修改和再分发，但不能拿去做与 raea 竞争的商业产品或服务；每个版本发布满两年后转为 Apache-2.0。Intel Mac 和 Linux ARM 安装文档仍写「尚未支持」。应用官方标明不稳定，Linux 和 Windows 尤其要预期毛边。
+
+## 适应人群
+
+- 已经在用 Claude Code、Codex、Kimi 或 Gemini，希望代理用 TSX 出片、自己抽帧检查，而不是把工程丢进云渲染队列的人。
+- 同一套代码既要出宣传片或动效，又要现场试玩小游戏、或给代理看 3D 场景的独立创作者和开发者。
+- 愿意在本机跑 GPU 渲染、接受实验版桌面应用，并需要在时间轴上亲手改一刀、再把批注送回代理的人。
+
+## 如何使用
+
+### 前置条件
+
+- **系统**：安装文档写明支持 Apple Silicon 上的 macOS、x86_64 Linux（需 AVX，glibc 2.39 或更新，例如 Ubuntu 24.04 / Debian 13 / Fedora 40 及以后），以及 Windows 10/11 x86_64。Intel Mac 和 Linux ARM 尚未支持。
+- **GPU**：Mac 走 Metal，Linux 走 Vulkan，Windows 走 DirectX 12 或 Vulkan。大约 2015 年后的 Intel 核显、2012 年后的 AMD/NVIDIA 卡具备其中一种。没有合格 GPU 时，应用窗口和 3D 跑不起来，只剩更慢的 CPU 2D 视频。
+- **Linux 运行库**：需要 ALSA 和 fontconfig。Ubuntu 24.04 / Debian 可装 `libasound2t64 libfontconfig1`（24.04 之前是 `libasound2`）。应用窗口需要显示器（X11、Wayland，或服务器上的 Xvfb）。
+- **代理（可选）**：Claude Code、Codex、Kimi、Gemini 或其他能读技能目录的编码代理。引擎本身不需要账号或 API key。
+- **桌面应用（可选）**：在 [raea.io](https://raea.io) 下载。只走终端也可以完成写片、检查和导出。
+
+### 安装方式
+
+macOS（Apple Silicon）或 Linux（x86_64）：
+
+```sh
+curl -fsSL https://raea.io/install | sh
+```
+
+Windows 10 或 11，在 PowerShell 中：
+
+```powershell
+irm https://raea.io/install.ps1 | iex
+```
+
+安装程序把引擎放到 `~/.raea`（Windows 为 `~\.raea`），把 `raea` 链到 `~/.local/bin`，并把技能写入 `~/.claude/skills`。再跑一遍即更新。固定版本：
+
+```sh
+RAEA_VERSION=0.1.1 curl -fsSL https://raea.io/install | sh
+```
+
+不是 Claude Code 时，把技能装到该代理读取的位置：
+
+```sh
+raea skills install --agent codex
+```
+
+`--agent` 也可换成 `claude`、`kimi` 或 `gemini`。Claude Code 也可以装插件：`/plugin install raea --marketplace shinyobjectz/raea`；若走插件，安装引擎时加 `RAEA_NO_SKILLS=1`，避免技能装两份。Linux 也可从 [Releases](https://github.com/shinyobjectz/raea/releases) 取 x86_64 AppImage。从源码构建需要 Rust、bun 和 CMake，公开引擎构建要加 `--no-default-features`。
+
+### 首次运行
+
+确认命令可用后，按 [Your first video](https://raea.io/docs/start/first-video.md) 写一支三秒竖屏片。新建文件夹，保存为 `hello.tsx`：
+
+```tsx
+import { AbsoluteFill, Composition, Sequence, interpolate, registerRoot, useCurrentFrame } from "raea";
+
+function Card({ text }: { text: string }) {
+  const frame = useCurrentFrame();
+  const opacity = interpolate(frame, [0, 12], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
+  return (
+    <AbsoluteFill style={{ background: "#000", color: "#fff", justifyContent: "center", alignItems: "center", fontSize: 120 }}>
+      <span style={{ opacity }}>{text}</span>
+    </AbsoluteFill>
+  );
+}
+
+registerRoot(() => (
+  <Composition
+    id="hello"
+    width={1080}
+    height={1920}
+    fps={30}
+    durationInFrames={90}
+    component={() => (
+      <>
+        <Sequence from={0} durationInFrames={45}>
+          <Card text="Hello" />
+        </Sequence>
+        <Sequence from={45} durationInFrames={45}>
+          <Card text="world" />
+        </Sequence>
+      </>
+    )}
+  />
+));
+```
+
+先看关键帧，再渲成片：
+
+```sh
+raea render hello.tsx --at 0,30,89 -o frames/
+raea render hello.tsx -o hello.mp4
+raea check hello.mp4
+```
+
+走代理时，在工作目录把官方起步提示交给它：先 `raea --version`，没有就安装，读 `raea skill` 和 [How an agent should use raea](https://raea.io/docs/start/agents.md)，再问你要做视频、动效、3D 还是游戏。项目里先跑 `raea context .`，改 composition 前读 `raea guide craft`。
+
+### 验证是否成功
+
+- `raea --version` 打印刚装上的版本；`raea help` 列出全部动词。若 `~/.local/bin` 不在 PATH 里，安装结束时会提示要加的那一行。
+- `frames/` 里能打开第 0、30、89 帧对应的 PNG：开头文字尚未出现，中间是完整的 “Hello”，最后一帧是 “world”。
+- `hello.mp4` 可播放，时长约 3 秒，竖屏 1080×1920。Mac 上由 VideoToolbox 编码，Linux 和 Windows 由 openh264 编码。
+- 渲染结束会写下 `hello.check.json`。再跑 `raea check hello.mp4`：仍有 P0 或 P1 时退出码为 1，这时不要当成片交付。
+- 代理侧：技能版本应与 `raea --version` 一致；不一致时让它改读 `raea skill`，那是当前安装自带的技能正文。
+
+### 常见坑 / 注意事项
+
+- 发布节奏快，且标明实验性质。最新包以 [Releases](https://github.com/shinyobjectz/raea/releases) 为准；Linux 和 Windows 上的桌面应用尤其可能有毛边。出问题可开 issue，或让代理执行 `raea bug`。
+- composition 必须按帧计算。动画读 `useCurrentFrame()`；`useState`、`useEffect` 和定时器不会推动渲染。`interpolate` 默认要 clamp，除非你明确希望数值冲出区间。
+- 不要渲回上一版文件。每一版用新文件名，例如 `piece-v2.mp4`。应用里手改过的时间轴会以 props 回到 composition，改代码时要保住这些手改。
+- 代理加载的技能若和已安装版本不一致，以 `raea skill` 为准，不要混用网上抄来的旧说明。
+- macOS 上请把 `raea.app` 拖进「应用程序」再打开。0.1.1 和 0.1.2 若从「下载」里直接运行，会落在只读副本上，应用内更新会失败。
+- 引擎默认不发遥测、崩溃报告或更新检查。会出网的是你主动要的：composition 里的远程 URL、首次使用时下载的模型、以及你持有密钥的 `raea gen`。`RAEA_OFFLINE=1` 会拒绝这些网络访问。
+- 许可是 FSL-1.1-ALv2，不是 OSI 开源。内部使用、非商业教学和研究可以；做与 raea 竞争的商业产品或服务不行。第三方组件仍遵循各自许可证，见仓库 `NOTICE`。
+- 桌面应用首次打开会链到 raea 账号；这和「引擎渲染不需要账号」是两条路径。Pro / Team 的云同步、跨设备检索和发布是另一层，本机出片用不到它们。
