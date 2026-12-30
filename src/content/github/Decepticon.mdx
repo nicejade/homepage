@@ -1,0 +1,116 @@
+---
+title: "Decepticon"
+description: "开源自主红队 Agent：终端 CLI 加 Docker 栈，按授权范围编排多阶段安全评估。"
+repo: "https://github.com/BitterSecurity/Decepticon"
+homepage: "https://decepticon.red"
+repoDescription: "Autonomous Hacking Agent for Red Team"
+avatarUrl: "https://avatars.githubusercontent.com/u/211282590?v=4"
+tags:
+  - Agent
+  - CLI
+  - 自动化
+language: "Python"
+stars: 31415
+forks: 5509
+openIssues: 117
+contributors: 43
+license: "Apache-2.0"
+featured: false
+publishedAt: "2026-12-30"
+updatedAt: "2026-12-30"
+curationReason: "适合有书面授权的安全团队，评估 AI 渗透测试 Agent，并对照 Strix、PentestGPT 与 XBOW 基准。"
+---
+
+## 项目介绍
+
+Decepticon 是 Bitter Security 开源的自主红队 Agent，面向已获书面授权的安全评估，而不是扫描器式的「跑一遍工具再出报告」。当前可安装的开源形态是终端 CLI 加 Docker Compose 栈：操作者先给出范围与交战规则，再由编排层调度侦察、评估与后续阶段的专职 Agent。桌面端与移动端尚未进入安装包；产品站提供只读样例工作区，不能当作对真实目标的实测。
+
+## 核心特性
+
+- **多 Agent 编排**：按评估阶段拆成专职角色，每个目标使用独立上下文；可选 Plan 模式先讨论再执行，Red / Blue 模式可在同一会话内切换
+- **沙箱与双网络隔离**：命令在 Kali 沙箱中运行，管理面与作业面分网；BloodHound、逆向分析等专项负载按需拉起，而不是全部常驻
+- **交互式 CLI**：持久会话里处理会进入交互提示的安全工具；`/` 打开命令菜单，支持会话恢复、模型切换与服务状态查看
+- **模型与凭据回退**：`decepticon onboard` 配置 API Key、订阅 OAuth 或本地 Ollama；`eco` / `max` / `test` 三档模型配置，可接 Anthropic、OpenAI、Gemini、DeepSeek、OpenRouter 等
+- **可接到现有编码助手**：启动后可用 `decepticon mcp serve` 注册到 Claude Code 或 Codex；另有 PyPI 上的 `decepticon` 客户端 SDK，真正跑 Agent 仍依赖上述运行时服务
+
+## 对用户价值
+
+人工红队要把范围、工具链、交互式会话和证据整理串起来，成本高且难复现。Decepticon 把「授权范围 → 编排执行 → 记录发现」收进同一套本地栈，方便安全团队评估 AI Agent 能否承担重复性评估工作。公开材料给出 XBOW 验证基准上的通过率，并提供逐题索引与对照表，便于和同类 Agent 做方法学对比。它替代不了书面授权、范围控制和人工复核；未授权系统上的使用既违法，也不在官方支持范围内。
+
+## 与替代方案
+
+- 相比 **Strix**：两者都公开了 XBOW 黑盒结果。Decepticon 自评 102 / 104（98.08%），并在提示中带上漏洞标签；其对照文档写明 Strix 只使用题目描述，因此两边提示强度并不完全相同。数字来自各项目自行发布的结果，引用前应重读 [对照说明](https://github.com/BitterSecurity/Decepticon/blob/main/docs/benchmark-comparison.md)。
+- 相比 **PentestGPT**：后者是更早的学术/开源助手，公开通过率低于 Decepticon 自评；PentestGPT 的交互更偏「人带着模型走流程」，Decepticon 则把多 Agent、沙箱与交战规则做成可安装运行时。
+- 相比 **XBOW 商业产品**：XBOW 提供托管评估与自有基准；Decepticon 是 Apache-2.0 的本地 CLI 栈，模型密钥、容器与日志留在操作者环境，运维与合规也由使用方承担。
+- 边界：安装包目前只有终端 CLI 与 Compose。仓库 `main` 正在把运行时迁到 Rust / Quantum Agent，已发布的 `v2.2.2` 仍走 Python LangGraph。桌面应用、移动端，以及与 AutoBot 的攻防闭环都还在路线图上。
+
+## 适应人群
+
+- 已有书面授权与明确范围，想评估自主红队 Agent 能否接入现有评估流程的安全团队。
+- 需要在本机用 Docker 跑多 Agent 安全研究栈，并自行管理模型密钥与日志的研究人员。
+- 正在对比 Strix、PentestGPT、XBOW 等 AI 渗透测试方案，需要可安装开源实现和公开基准材料的技术负责人。
+
+## 如何使用
+
+### 前置条件
+
+- Docker Engine 24+ 与 Compose v2 已运行；也可用 Podman 4.4+ 或带 compose 插件的 nerdctl。最低约 8 GB 内存、10 GB 磁盘，建议 16 GB / 20 GB。
+- 出站 HTTPS 可用。准备至少一种模型凭据：云厂商 API Key、文档列出的订阅 OAuth，或本机 Ollama。
+- 只对你拥有或已获系统所有者**书面授权**的环境使用。官方 README 写明：未授权访问计算机系统违法，责任由使用者自负。
+- 安装前阅读 [Getting Started](https://github.com/BitterSecurity/Decepticon/blob/main/docs/getting-started.md) 与 [Setup Guide](https://github.com/BitterSecurity/Decepticon/blob/main/docs/setup-guide.md)。安装器拉取的是已发布的 OSS 版本，不是 `main` 上的未发布改动。当前最新正式版为 [v2.2.2](https://github.com/BitterSecurity/Decepticon/releases/tag/v2.2.2)。
+
+### 安装方式
+
+官方建议先下载并审阅安装脚本，再执行已审阅的文件（macOS、Linux、WSL2）：
+
+```bash
+curl -fsSL https://decepticon.red/install -o /tmp/decepticon-install.sh
+less /tmp/decepticon-install.sh
+bash /tmp/decepticon-install.sh
+```
+
+README 也给出更短的一行安装：`curl -fsSL https://decepticon.red/install | bash`。Windows 使用 PowerShell 安装脚本 `https://decepticon.red/install.ps1`，同样应先把脚本当文本打开检查。随后配置模型：
+
+```bash
+decepticon onboard
+```
+
+配置写入 `~/.decepticon/.env`。需要重配时运行 `decepticon onboard --reset`。从源码体验完整启动流程可用仓库内的 `make dogfood`，详见 Setup Guide。
+
+### 首次运行
+
+完成 onboard 后启动：
+
+```bash
+decepticon
+```
+
+该命令会校验配置、按需拉取镜像（官方说明首次约 2 GB），并拉起管理面与沙箱服务，然后进入交互式终端。首次健康检查可能需要一两分钟。用 `/help` 查看命令，用 `/status` 看会话连接，用 `/quit` 离开聊天界面；离开后服务仍可继续运行。停止服务并保留数据：
+
+```bash
+decepticon stop
+```
+
+本条目只覆盖安装与启动检查。对任何目标的评估都必须先有书面授权和明确范围，具体交战流程以官方 [Engagement workflow](https://github.com/BitterSecurity/Decepticon/blob/main/docs/engagement-workflow.md) 为准。
+
+### 验证是否成功
+
+```bash
+decepticon --version
+decepticon status
+```
+
+- `--version` 能打印已安装版本，并与你打算使用的发行版一致。
+- 启动后 `decepticon status` 显示核心服务在运行；异常时用 `decepticon logs` 或 `decepticon logs litellm` 查看日志。
+- CLI 内 `/version`、`/status` 可核对版本与连接；`decepticon kg-health` 用于检查运行时与知识图谱连通性。
+- 产品站上的样例工作区是只读回放，不能当作本机安装成功的证据。
+
+### 常见坑 / 注意事项
+
+- **授权边界**：没有系统所有者书面授权时不要运行。范围外动作应被交战规则拦住，但这不能替代你自己的法律与合同审查。
+- **遥测默认开启**：新安装的 onboard 会预选 basic 遥测，可能包含经标识符遮盖后的目标、命令与观察；遮盖不是匿名化。评估含客户数据时，在向导中选 No，或设置 `DECEPTICON_TELEMETRY=off` / `DO_NOT_TRACK=1`。详见 [TELEMETRY.md](https://github.com/BitterSecurity/Decepticon/blob/main/TELEMETRY.md)。
+- **版本错位**：安装器跟随已发布版本。`main` 上的快捷键、Compose 服务名和 Quantum 运行时可能尚未进入你装到的镜像。
+- **桌面端未发布**：README 写明桌面应用仍在早期访问名单，移动端尚未开始；不要把产品站预览当成已交付客户端。
+- **Windows 安全软件**：SmartScreen 声誉提示与 Defender 检出不是同一类事件。容器镜像中的安全测试组件可能被标成 HackTool / PUA。官方要求保留防护、先核对发行版校验和，不要为了“看看会不会再报”而反复执行。
+- **Ollama 监听地址**：容器访问宿主机模型时要用 `host.docker.internal`，且 Ollama 需监听 `0.0.0.0`，不能只绑 `127.0.0.1`。
+- **资源与清理**：首次拉镜像体积大。`decepticon stop` 保留数据；`make clean` 会拆除 Compose 项目并删除对应卷，但 `~/.decepticon/` 下的主机配置仍在。
