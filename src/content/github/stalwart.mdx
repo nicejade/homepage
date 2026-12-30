@@ -1,0 +1,124 @@
+---
+title: "Stalwart"
+description: "开源一体化邮件与协作服务器，支持 JMAP、IMAP、SMTP、CalDAV、CardDAV 与 WebDAV。"
+repo: "https://github.com/stalwartlabs/stalwart"
+homepage: "https://stalw.art"
+repoDescription: "All-in-one Mail & Collaboration server. Secure, scalable and fluent in every protocol (IMAP, JMAP, SMTP, CalDAV, CardDAV, WebDAV)."
+avatarUrl: "https://avatars.githubusercontent.com/u/76623657?v=4"
+tags:
+  - 自托管
+  - 后端
+  - 工作流
+language: "Rust"
+stars: 17373
+forks: 1171
+openIssues: 26
+contributors: 62
+license: "AGPL-3.0"
+featured: false
+publishedAt: "2026-12-30"
+updatedAt: "2026-12-30"
+curationReason: "适合 Homelab 与中小团队自建企业邮箱，替换 Google Workspace / Exchange，并统一日历、通讯录与文件。"
+---
+
+## 项目介绍
+
+Stalwart 是用 Rust 编写的开源邮件与协作服务器，把邮箱、日历、通讯录和文件收拢到同一套账号与存储里。客户端可用 JMAP、IMAP、POP3、SMTP、CalDAV、CardDAV、WebDAV 接入，Outlook 与移动端还可走 MAPI over HTTP、EWS 与 Exchange ActiveSync。默认以单二进制加内嵌 RocksDB 运行，适合从个人域名邮箱扩展到需要集群与对象存储的部署。
+
+## 核心特性
+
+- **全协议邮件栈**：JMAP / IMAP4 / POP3 / SMTP / ManageSieve，内置 SPF、DKIM、DMARC、ARC，以及 DANE、MTA-STS 与 TLS 报告
+- **协作与共享**：CalDAV、CardDAV、WebDAV，以及 JMAP Calendars / Contacts / File Storage；支持预约页、会议投票与细粒度共享 ACL
+- **内置反垃圾与反钓鱼**：规则引擎、统计分类器、DNSBL、灰名单、发件人信誉，并可接入 OpenAI 兼容、Anthropic、Gemini 或 Ollama 模型
+- **加密与身份**：OpenPGP / S/MIME 静态加密与加密网关；OIDC、OAuth、LDAP、TOTP、Passkeys 与应用专用密码
+- **可插拔存储与运维面**：RocksDB、PostgreSQL、MySQL、SQLite、S3 / Azure、Redis 等后端；Web 管理台、ACME 自动证书、Prometheus / OpenTelemetry
+
+## 对用户价值
+
+自建邮箱最难的往往不是「把 SMTP 跑起来」，而是协议碎片、反垃圾、证书、DNS 与客户端兼容要同时成立。Stalwart 用一个进程覆盖收发信、日历、通讯录与文件，减少 Postfix + Dovecot + Rspamd + Nextcloud 这类拼装栈的运维面。数据与策略留在自己的主机上，适合不想把企业通信完全交给 Google Workspace 或 Microsoft 365 的团队；代价是必须自己保证 25 端口、反向 DNS、备份与投递信誉。
+
+## 与替代方案
+
+- 相比 **Mailcow / Mailu / iRedMail**：这些方案多是 Docker 编排的传统邮件栈，组件多、生态成熟；Stalwart 是单一 Rust 服务，协议面更宽（含 JMAP 与 Exchange 协议），但排障路径与社区体量仍不同于十年级邮件套件。
+- 相比 **Mail-in-a-Box / docker-mailserver**：前者偏「整机一键」，后者偏轻量容器；Stalwart 更强调协作数据（日历、联系人、文件）与现代管理台，而不是只提供 IMAP/SMTP。
+- 相比 **Google Workspace / Microsoft 365 / Exchange**：托管套件省运维、投递信誉现成；Stalwart 换来数据驻留与协议自主，需要自行处理反垃圾调优、IP 信誉与高可用。
+- 社区版约 85% 功能以 **AGPL-3.0** 开源；多租户、SCIM、分片存储、实时遥测等面向大规模托管的能力属于 Enterprise。对外提供网络服务或二次分发前，请核对 [许可说明](https://github.com/stalwartlabs/stalwart#license) 与 [功能对照](https://stalw.art/compare/)。
+
+## 适应人群
+
+- 已有 VPS / Homelab，想用自有域名收发邮件，并同时提供日历与通讯录的自托管用户。
+- 中小团队评估替换 Google Workspace、Microsoft 365 或自建 Exchange，需要 Outlook / 移动端协议兼容的运维与平台工程师。
+- 需要 JMAP、Sieve、OIDC 与可观测性接口，准备把邮件系统接入现有身份源与监控栈的后端开发者。
+
+## 如何使用
+
+### 前置条件
+
+- 主机满足[系统要求](https://stalw.art/docs/install/requirements)：静态公网 IP、可设置的反向 DNS（PTR）、邮件域名 DNS 控制权。
+- **25 端口双向开放**；防火墙放行 25、465、993、995、4190、443。8080 仅用于初始化向导，不要暴露到公网。
+- 服务器主机名（如 `mail.example.com`）解析到该 IP；首次正式启动前，`autoconfig`、`autodiscover`、`mta-sts`、`ua-auto-config` 等名称也需可解析。
+- 出站 HTTPS 可用，以便首次启动下载 WebUI 与垃圾邮件规则。Docker 或 Linux / macOS / FreeBSD 安装脚本均可。
+
+### 安装方式
+
+官方推荐用容器镜像，标签使用主版本 `v1`（跟随 1.x，避免 `latest`）：
+
+```bash
+docker volume create stalwart-etc
+docker volume create stalwart-data
+
+docker run -d --name stalwart --init \
+  --restart unless-stopped \
+  -p 25:25 -p 465:465 -p 993:993 -p 995:995 -p 4190:4190 -p 443:443 \
+  -p 127.0.0.1:8080:8080 \
+  -v stalwart-etc:/etc/stalwart \
+  -v stalwart-data:/var/lib/stalwart \
+  stalwartlabs/stalwart:v1
+```
+
+等价的 Compose 服务见 [Docker 安装教程](https://stalw.art/docs/install/platform/docker)。Linux / macOS / FreeBSD 可用安装脚本：
+
+```bash
+curl --proto '=https' --tlsv1.2 -sSf https://get.stalw.art/install.sh -o install.sh
+sudo sh install.sh
+```
+
+完整平台说明见 [Get Started](https://stalw.art/docs/install/get-started)。
+
+### 首次运行
+
+首次启动没有配置文件，服务进入 bootstrap 模式，只在 8080 端口提供安装向导。临时管理员为 `admin`，密码打印在日志中：
+
+```bash
+# Docker
+docker logs stalwart 2>&1 | grep -A8 'bootstrap mode'
+
+# systemd
+sudo journalctl -u stalwart -n 200 | grep -A8 'bootstrap mode'
+```
+
+浏览器打开 `http://127.0.0.1:8080/admin`（远程主机用 `ssh -L 8080:127.0.0.1:8080 <host>`）。填写服务器主机名与默认邮件域名，保留自动申请 TLS 证书与生成 DKIM 密钥。Docker 日志目标选 **Console**。完成后记下向导最后一屏给出的 `admin@<domain>` 与永久管理员密码，然后重启：
+
+```bash
+docker restart stalwart
+# 或
+sudo systemctl restart stalwart
+```
+
+随后访问 `https://<hostname>/admin`。证书尚未签发时可能出现自签名警告，官方建议等待并刷新，而不是直接信任警告。在管理台发布 MX / SPF / DKIM / DMARC 等 DNS 记录，再创建普通用户邮箱（不要用管理员账号配置日常客户端）。
+
+### 验证是否成功
+
+- 容器或 systemd 服务处于运行状态；Docker 健康检查最终为 `healthy`。
+- 能用永久管理员登录 `https://<hostname>/admin`，默认域名出现在域名列表。
+- `dig +short MX <domain>`、SPF、DMARC、DKIM 记录与管理台给出的 zone file 一致。
+- 用 Thunderbird / Apple Mail 等客户端以完整邮箱地址登录：IMAP `993`、SMTP `465`，向外部邮箱发信并收到回复；对方信头中 SPF / DKIM / DMARC 为 `pass`。
+
+### 常见坑 / 注意事项
+
+- **25 端口与 PTR**：云厂商或家宽常封锁 25 端口；缺少匹配的反向 DNS 时，Gmail 等接收方容易拒信或进垃圾箱。出站受阻时可改走中继，见 [Outbound routing](https://stalw.art/docs/mta/outbound/routing/)。
+- **8080 不要对公网开放**：初始化与恢复模式走明文 HTTP，缺少防爆破保护。生产环境按 [Securing the server](https://stalw.art/docs/install/security/) 去掉该监听，并清除临时的 `STALWART_RECOVERY_ADMIN`。
+- **Docker 日志选 Console**：容器内没有 `/var/log/stalwart/`，若向导里选 Log file，将看不到后续日志。
+- **与系统自带 MTA 冲突**：Postfix / Exim / Sendmail 占用 25 端口时，Stalwart 无法绑定；安装前先停用。
+- **迁移时先别改 MX**：自动 DNS 若勾选「发布 MX 并在此收信」，会立刻接管该域名收信。旧邮箱未迁完前应关闭该选项。
+- **许可边界**：社区版 AGPL-3.0；修改后通过网络提供服务需履行 AGPL 义务。企业功能需 Enterprise 许可。
